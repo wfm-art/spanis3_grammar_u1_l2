@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grammar Tutorials — Spanish 3 · Unit 1 · Lesson 2</title>
+<style>
+  :root{
+    --bg:#f7f7fb; --card:#fff; --ink:#1f2430; --muted:#5b6275; --line:#e7e9f2;
+    --pill:#eef3ff; --accent:#2d6cdf; --reciprocal:#0277bd;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Noto Sans",sans-serif;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
+  header{
+    padding:16px;border-bottom:1px solid var(--line);
+    background:linear-gradient(90deg,#edf2ff,#f7f8fc)
+  }
+  h1{margin:0;font-size:20px;font-weight:700}
+  .sub{margin:6px 0 0;color:var(--muted);font-size:14px}
+
+  .controls{
+    position:sticky;top:0;z-index:5;background:var(--bg);
+    display:grid;gap:10px;grid-template-columns:1fr; padding:12px 12px 8px;
+    border-bottom:1px solid var(--line)
+  }
+  @media (min-width: 920px){ .controls{grid-template-columns:1fr 420px}}
+
+  .search input{
+    width:100%;padding:12px 14px;border:1px solid #dfe3ee;border-radius:12px;font-size:16px;
+    min-height:44px;
+  }
+
+  .pillbar{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{
+    padding:10px 14px;border-radius:999px;background:var(--pill);border:1px solid #dbe3ff;
+    cursor:pointer;font-size:15px;min-height:40px;display:flex;align-items:center
+  }
+  .pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  .grid{
+    display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    padding:12px; align-items:start
+  }
+  .card{
+    background:var(--card);border:1px solid #eceff7;border-radius:16px;padding:14px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04)
+  }
+
+  .row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .left{display:flex;align-items:flex-start;gap:10px;min-width:0}
+
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px;
+    border-radius:999px;color:#fff;white-space:nowrap;min-height:28px
+  }
+  .tag.reciprocal{background:var(--reciprocal)}
+
+  .title{
+    font-weight:800; line-height:1.25; font-size:18px;
+    overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3;
+    max-width:60vw;
+  }
+  .subtitle{
+    margin-top:4px; color:var(--muted); font-size:14px; font-weight:600;
+  }
+  @media (min-width:920px){ .title{max-width:62ch}}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  a.btn{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;
+    border:1px solid #dfe3ee;background:#fafbff;color:#1f2430;text-decoration:none;cursor:pointer;
+    font-size:15px;min-height:42px; -webkit-tap-highlight-color: transparent;
+  }
+  a.btn:hover{border-color:#cfd6ea}
+
+  /* Responsive preview box (height set via JS to fit space) */
+  .embed{
+    margin-top:12px;border:1px solid #e5e8f3;border-radius:12px;overflow:hidden;background:#000;
+    min-height:260px; /* fallback; JS sets actual height responsively */
+  }
+  iframe{width:100%;height:100%;border:0}
+
+  footer{
+    padding:16px;color:#8a90a3;text-align:center;font-size:12px;border-top:1px solid var(--line)
+  }
+  .grid, .embed{ -webkit-overflow-scrolling: touch; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Grammar Tutorials — Spanish 3 · Unit 1 · Lesson 2</h1>
+  <p class="sub">Expressing reciprocity with reflexive constructions — iPad-ready previews.</p>
+</header>
+
+<section class="controls" aria-label="Controls">
+  <div class="search">
+    <input id="q" type="search" inputmode="search" placeholder="Search (video, PDF, category)">
+  </div>
+  <div class="pillbar" id="cats" role="tablist" aria-label="Filters">
+    <!-- Pills se crean dinámicamente desde el Sheet -->
+  </div>
+</section>
+
+<main class="grid" id="grid">
+  <!-- Cards se crean dinámicamente desde el Sheet -->
+</main>
+
+<script>
+  // ===== 1) CONFIG: tu Google Sheet =====
+  const SHEET_ID = "1HeqSw4PXTdzd29NFjRnHbifq8-KTwyK-XYiVcLheNFA";
+  const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+
+  // ===== 2) UI elements =====
+  const q = document.getElementById('q');
+  const catsBar = document.getElementById('cats');
+  const grid = document.getElementById('grid');
+
+  let activeCat = 'all';
+  let DATA = [];
+
+  // ===== 3) Fetch Google Sheet (requires "Anyone with the link: Viewer") =====
+  async function loadData(){
+    const res = await fetch(SHEET_URL);
+    const text = await res.text();
+    // gviz returns "/*O_o*/\ngoogle.visualization.Query.setResponse({...})"
+    const json = JSON.parse(text.substring(47).trim().slice(0,-2));
+    const rows = json.table.rows.map(r => r.c.map(c => c?.v ?? ''));
+    // Expect headers: title | subtitle | category | drivePreview | driveOpen
+    const [hdr, ...body] = rows;
+    return body.map(r => ({
+      title: r[0], subtitle: r[1], category: r[2],
+      preview: r[3], open: r[4]
+    }));
+  }
+
+  // ===== 4) Render pills & cards =====
+  function render(data){
+    DATA = data;
+    // Build dynamic categories from sheet (sorted, unique)
+    const cats = Array.from(new Set(data.map(x => x.category).filter(Boolean))).sort();
+    catsBar.innerHTML =
+      `<span class="pill active" data-cat="all">All</span>` +
+      cats.map(c => `<span class="pill" data-cat="${c}">${c}</span>`).join('');
+
+    // Build cards
+    grid.innerHTML = data.map(item => `
+      <article class="card" data-cat="${item.category}">
+        <div class="row">
+          <div class="left">
+            <span class="tag reciprocal">${item.category || 'uncategorized'}</span>
+            <div>
+              <div class="title">${item.title}</div>
+              <div class="subtitle">${item.subtitle}</div>
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn" href="${item.open}" target="_blank" rel="noopener">Open in Drive</a>
+          </div>
+        </div>
+        <div class="embed">
+          <iframe src="${item.preview}" allow="autoplay"></iframe>
+        </div>
+      </article>
+    `).join('');
+
+    attachBehaviors();
+    resizeEmbeds(); // initial sizing
+  }
+
+  // ===== 5) Search + Filter behavior =====
+  function attachBehaviors(){
+    // Pills
+    catsBar.querySelectorAll('.pill').forEach(p => {
+      p.addEventListener('click', () => {
+        catsBar.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        activeCat = p.dataset.cat;
+        applyFilters();
+      });
+    });
+
+    // Search
+    q.addEventListener('input', applyFilters);
+  }
+
+  function applyFilters(){
+    const text = (q.value || '').toLowerCase().trim();
+    document.querySelectorAll('.card').forEach(c => {
+      const cat = c.getAttribute('data-cat') || '';
+      const matchCat = (activeCat === 'all' || cat === activeCat);
+      const matchText = (text === '' || c.textContent.toLowerCase().includes(text));
+      c.style.display = (matchCat && matchText) ? '' : 'none';
+    });
+    requestAnimationFrame(resizeEmbeds);
+  }
+
+  // ===== 6) Responsive preview sizing (iPad-friendly) =====
+  function targetHeightForWidth(w){
+    let ratio;
+    if (w >= 900)       ratio = 3/4;   // wide -> 4:3
+    else if (w >= 600)  ratio = 2/3;   // medium -> 3:2
+    else                ratio = 9/16;  // narrow -> 16:9
+    const hByWidth = Math.round(w * ratio);
+    const hByViewport = Math.floor(window.innerHeight * 0.82);
+    return Math.min(Math.max(300, hByWidth), hByViewport); // min 300px, max 82vh
+  }
+
+  function resizeEmbeds(){
+    document.querySelectorAll('.embed').forEach(box=>{
+      const w = box.clientWidth || box.getBoundingClientRect().width;
+      box.style.height = targetHeightForWidth(w) + 'px';
+      const iframe = box.querySelector('iframe');
+      if (iframe) iframe.style.height = '100%';
+    });
+  }
+
+  const ro = new ResizeObserver(resizeEmbeds);
+  ro.observe(document.documentElement);
+  window.addEventListener('orientationchange', ()=>setTimeout(resizeEmbeds, 120));
+  window.addEventListener('load', async ()=>{
+    const data = await loadData();
+    render(data);
+  });
+</script>
+</body>
+</html>
